@@ -1,0 +1,27 @@
+name: Paivita revontuliennuste
+
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+jobs:
+  laheta-ennuste:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lataa koodi
+        uses: actions/checkout@v5
+
+      - name: Pura WhatsApp-istunto
+        env:
+          WHATSAPP_AUTH: ${{ secrets.WHATSAPP_AUTH }}
+        run: |
+          echo "$WHATSAPP_AUTH" | base64 -d > auth.tar.gz
+          tar -xzf auth.tar.gz
+          rm auth.tar.gz
+
+      - name: Asenna kirjastot
+        run: npm install
+
+      - name: Aja revontulibotti
+        run: node index.js
